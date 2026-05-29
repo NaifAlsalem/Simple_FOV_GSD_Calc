@@ -42,7 +42,7 @@ Launch Jupyter and open `field_of_view_Calcs.ipynb` for an interactive version o
 
 The CLI example above outputs something like:
 
-```
+```  
 FOV: 39.60 degrees
 GSD: 180000.00 m
 ```
