@@ -3,7 +3,7 @@
 This project computes the **Field of View (FOV)** and **Ground Sampling Distance (GSD)** for a space-borne sensor based on its sensor width, focal length, and altitude.
 
 ## Formulas
-
+ 
 The calculations use the following equations:
 
 - $\text{FOV} = 2 \times \arctan\left(\frac{\text{sensor width}}{2 \times \text{focal length}}\right)$
