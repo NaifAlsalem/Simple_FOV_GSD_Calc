@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Pleiades HiRI",
+    "altitude_km": 694,
+    "focal_length_mm": 12905,
+    "aperture_mm": 650,
+    "swath_km": 20,
+    "bands": [
+      {"band": "PAN", "pixel_pitch_um": 13, "gsd_m": 0.7, "mtf_nyquist": 0.07},
+      {"band": "MS", "pixel_pitch_um": 52, "gsd_m": 2.8}
+    ],
+    "source": "https://www.eoportal.org/satellite-missions/pleiades"
+  },
+  {
+    "name": "EnMAP HSI",
+    "altitude_km": 653,
+    "focal_length_mm": 522,
+    "fov_deg": 2.62,
+    "swath_km": 30,
+    "bands": [{"band": "VNIR", "pixel_pitch_um": 24, "gsd_m": 30}],
+    "source": "https://eoportal.org/satellite-missions/enmap"
+  },
+  {
+    "name": "EMIT",
+    "focal_length_mm": 193.5,
+    "fov_deg": 11,
+    "bands": [{"band": "VSWIR", "pixel_pitch_um": 30, "ifov_urad": 155}],
+    "source": "https://earth.jpl.nasa.gov/emit/instrument/specifications"
+  },
+  {
+    "name": "WorldView-3",
+    "altitude_km": 617,
+    "aperture_mm": 1100,
+    "swath_km": 13.1,
+    "bands": [
+      {"band": "PAN", "gsd_m": 0.31, "off_nadir": {"angle_deg": 20, "gsd_m": 0.34}},
+      {"band": "MS", "gsd_m": 1.24, "off_nadir": {"angle_deg": 20, "gsd_m": 1.38}}
+    ],
+    "source": "https://www.eoportal.org/satellite-missions/worldview-3"
+  },
+  {
+    "name": "Sentinel-2 MSI",
+    "altitude_km": 786,
+    "aperture_mm": 150,
+    "fov_deg": 20.6,
+    "swath_km": 290,
+    "inclination_deg": 98.6,
+    "source": "https://www.eoportal.org/satellite-missions/copernicus-sentinel-2"
+  }
+]

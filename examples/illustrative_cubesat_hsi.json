@@ -1,0 +1,8 @@
+{
+  "notes": "Illustrative design, not a real mission. Radiometric values are assumptions. One 10 nm band.",
+  "name": "Illustrative CubeSat hyperspectral imager",
+  "altitude_km": 500, "focal_length_mm": 150, "pixel_pitch_um": 15, "cross_track_pixels": 1024,
+  "aperture_mm": 60, "wavelength_nm": 650, "jitter_rms_pixels": 0.1, "other_mtf": 0.8,
+  "bandwidth_nm": 10, "radiance": 60, "transmission": 0.45, "quantum_efficiency": 0.6,
+  "integration_fraction": 0.9, "read_noise_e": 40, "dark_current_e_s": 500, "full_well_e": 200000, "adc_bits": 12
+}
