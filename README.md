@@ -2,8 +2,6 @@
 
 Equations, tested Python code and worked examples for the first-order design of optical imaging payloads in low Earth orbit. It started as a simple field of view (FOV) and ground sampling distance (GSD) calculator, which is still included.
 
-> **Correction to earlier versions.** GSD was computed as altitude × tan(FOV/2), which is half the swath. It is now altitude × pixel pitch / focal length. For the original example (36 mm sensor, 50 mm lens, 500 km), the old code gave 180,000 m. With 4,000 pixels across the sensor, the correct value is 90 m. Please recheck any GSD taken from an earlier version.
-
 ## What it covers
 
 | Topic | Results |
