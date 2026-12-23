@@ -2,23 +2,27 @@
 
 Equations, tested Python code and worked examples for the first-order design of optical imaging payloads in low Earth orbit. It started as a simple field of view (FOV) and ground sampling distance (GSD) calculator, which is still included.
 
+> **Correction to earlier versions.** GSD was computed as altitude × tan(FOV/2), which is half the swath. It is now altitude × pixel pitch / focal length. For the original example (36 mm sensor, 50 mm lens, 500 km), the old code gave 180,000 m. With 4,000 pixels across the sensor, the correct value is 90 m. Please recheck any GSD taken from an earlier version.
+
 ## What it covers
 
 | Topic | Results |
 |---|---|
-| Orbit | period, ground speed, sun-synchronous inclination, eclipse, coverage estimate |
+| Orbit | period, orbital and ground speed, sun-synchronous inclination, eclipse, coverage estimate |
 | Viewing geometry | FOV, IFOV, swath on a spherical Earth, slant range, GSD at nadir and off-nadir |
 | Optics | f-number, diffraction limit, sampling ratio Q, system MTF |
-| Radiometry | signal electrons, SNR with TDI, full-well check |
+| Slit spectrometers | separate along- and across-track GSD, slit image, spectral resolution, band count |
+| Radiometry | signal electrons, SNR with TDI and pixel binning, full-well limit |
+| Pointing | chance of capturing a target, field of view needed |
 | Sizing | focal length from GSD, aperture from Q or resolution |
 
-It models pushbroom imagers in reflected sunlight (about 0.4 to 2.5 µm). Thermal infrared, detailed optical design and atmospheric correction are out of scope.
+It models pushbroom cameras and hyperspectral imagers in reflected sunlight (about 0.4 to 2.5 µm). Thermal infrared, detailed optical design and atmospheric correction are out of scope.
 
 ## Start here
 
-- [leo_payload_reference.ipynb](leo_payload_reference.ipynb): one design worked from orbit to SNR, with plots
+- [leo_payload_reference.ipynb](leo_payload_reference.ipynb): a camera and a slit spectrometer worked through, with plots
 - [docs/THEORY.md](docs/THEORY.md): every equation, its assumptions and how it was checked
-- [field_of_view_Calcs.ipynb](field_of_view_Calcs.ipynb): the original FOV and GSD notebook, corrected
+- [field_of_view_Calcs.ipynb](field_of_view_Calcs.ipynb): the original FOV and GSD notebook, corrected, with the pixel count and altitude as inputs you set
 
 ## Install
 
@@ -49,6 +53,8 @@ GSD needs the pixel size, so give either `--pixels` or `--pitch-um`.
 ```bash
 python -m leo_optics report examples/illustrative_cubesat_hsi.json
 ```
+
+The two example files are a high-resolution camera and a slit spectrometer. Setting `slit_width_um` switches to the slit model.
 
 **From Python:**
 
@@ -81,3 +87,7 @@ The SNR model has been checked against hand calculations and limiting cases, but
 ```bash
 python -m pytest
 ```
+
+## Licence
+
+[MIT](LICENSE). You may use, change and share the code if you keep the copyright notice.

@@ -19,7 +19,9 @@ For a circular orbit of radius $a = R_{eq} + h$:
 
 $$T = 2\pi\sqrt{\frac{a^3}{\mu}}, \qquad v_g = \frac{2\pi R}{T}$$
 
-$v_g$ is the speed of the sub-satellite point. It ignores Earth rotation, which changes the relative ground speed by up to about 0.5 km/s eastward or westward and tilts the scan direction slightly.
+$v_g$ is the speed of the sub-satellite point. Use it for line time and exposure, not the orbital speed $\sqrt{\mu/a}$, which is about 5 to 19 % higher between 300 and 1200 km. Using the orbital speed gives a line time that is too short.
+
+Both speeds ignore Earth rotation, which changes the relative ground speed by up to about 0.5 km/s eastward or westward and tilts the scan direction slightly.
 
 A sun-synchronous orbit uses Earth's oblateness ($J_2$) to turn the orbit plane once a year:
 
@@ -63,33 +65,69 @@ $$\text{MTF} = \text{MTF}_{diff}\cdot|\text{sinc}(up)|\cdot|\text{sinc}(us)|\cdo
 - **Jitter** $\sigma$ is the RMS line-of-sight motion in the focal plane. It assumes jitter is fast compared with the integration time.
 - **Other** collects aberrations, alignment, focus and charge diffusion. You supply it at Nyquist.
 
-The atmosphere is not included.
+The atmosphere is not included. For a slit spectrometer, the across-track and along-track terms use different sample sizes, so Nyquist differs between the axes.
 
-## 4. Radiometry (`radiometry.py`)
+## 4. Slit imaging spectrometers (`spectrometer.py`)
+
+The telescope images the ground onto a slit of width $w$. The spectrometer re-images the slit onto the detector with magnification $m$ and spreads wavelength across the slit width.
+
+| Quantity | Equation |
+|---|---|
+| Along-track IFOV | $w/f$ |
+| Across-track IFOV of one pixel | $p/(m f)$ |
+| Slit image width in pixels | $w m/p$ |
+| Spectral resolution (FWHM) | $\delta\lambda\cdot\max(w m/p,\ b_\lambda)$ |
+| Number of bands | $\lfloor(\lambda_{max}-\lambda_{min})/(b_\lambda\,\delta\lambda)\rfloor$ |
+
+$\delta\lambda$ is the spectral sampling per pixel and $b_\lambda$ the number of spectral pixels summed per band. Three consequences are easy to miss:
+
+- The magnification changes the across-track GSD and the slit image width, but not the along-track GSD.
+- Summing fewer pixels than the slit image covers does not sharpen the spectrum. It only gives overlapping, correlated bands.
+- The slit usually makes the ground sample longer along track than across track.
+
+The resolution formula treats the slit image and the bin as rectangles and ignores aberrations and diffraction. Smile, keystone and stray light are not modelled.
+
+## 5. Radiometry (`radiometry.py`)
 
 The signal in electrons for one integration of time $t$ is:
 
-$$S = L_\lambda\,\Delta\lambda\;\frac{\pi D^2(1-\varepsilon^2)}{4}\left(\frac{p}{f}\right)^2 \tau\, t\,\eta_q\,\frac{\lambda}{hc}$$
+$$S = L_\lambda\,\Delta\lambda\;\frac{\pi D^2(1-\varepsilon^2)}{4}\,\Omega\;\tau\, t\,\eta_q\,\frac{\lambda}{hc}$$
 
-Here $L_\lambda$ is the spectral radiance at the aperture, $\tau$ the optical transmission, $\eta_q$ the quantum efficiency, and in this equation only, $h$ is Planck's constant.
+$\Omega$ is the product of the two IFOVs: $(p/f)^2$ for a square pixel, or $wp/(m f^2)$ for one pixel behind a slit. $L_\lambda$ is the spectral radiance at the aperture, $\tau$ the optical transmission, $\eta_q$ the quantum efficiency, and in this equation only, $h$ is Planck's constant.
 
-With $M$ TDI stages:
+With $M$ TDI stages and $B$ binned pixels, where $S$ is the signal per stage in the whole bin:
 
-$$\text{SNR} = \frac{MS}{\sqrt{MS + M\,I_d t + r\,(\sigma_{read}^2 + \sigma_{q}^2)}}$$
+$$\text{SNR} = \frac{MS}{\sqrt{MS + M B\,I_d t + r B\,(\sigma_{read}^2 + \sigma_{q}^2)}}$$
 
 $r = 1$ for charge-domain TDI, which is read once, and $r = M$ for digital TDI, which is read at every stage. Quantisation noise is $\sigma_q = \text{full well}/(2^{bits}\sqrt{12})$.
+
+Each extra pixel read adds read noise, so spreading a signal over more pixels costs SNR when the signal is faint and very little when shot noise dominates. Binning is assumed to happen after readout.
+
+Full well caps the SNR of a single pixel at $\sqrt{\text{fill}\times\text{full well}}$. SNR follows the square root of the charge, so filling the well to 80 % gives 89 % of the maximum SNR, not 80 %. Summing $B$ such pixels raises the cap by $\sqrt{B}$.
 
 If you know reflectance instead of radiance, use $L = \rho E_0\cos\theta_s/(\pi d_s^2)$, where $\rho$ is top-of-atmosphere reflectance and $d_s$ the Sun distance in au.
 
 The model covers reflected sunlight, roughly 0.4 to 2.5 µm. It leaves out thermal background, stray light, fixed-pattern noise and calibration error.
 
-## 5. How far the results have been checked
+## 6. Pointing margin (`pointing.py`)
+
+A target of width $W$ stays fully in view while the pointing error is smaller than the margin:
+
+$$m_\theta = \frac{\text{FOV}}{2} - \arctan\frac{W}{2h}, \qquad P = \text{erf}\left(\frac{m_\theta}{\sqrt{2}\,\sigma}\right)$$
+
+To hold the target for any error up to $\theta_e$, the field of view must be $2\left(\arctan\frac{W}{2h} + \theta_e\right)$. Data sheets often quote a 3σ error, so divide by 3 to get $\sigma$.
+
+This covers one axis, across track, at nadir. It assumes a zero-mean normal error. A fixed bias, such as a mounting misalignment, must be taken off the margin first.
+
+## 7. How far the results have been checked
 
 | Part | Check |
 |---|---|
 | GSD, IFOV, swath, off-nadir GSD, sun-synchronous inclination | Within 2 % of published figures for Pleiades, EnMAP, EMIT, WorldView-3 and Sentinel-2 (`python -m leo_optics validate`) |
 | Diffraction MTF | Matches the closed form, and a numerical pupil autocorrelation for the obscured case |
 | System MTF | Only a one-sided check: the ideal model gives 0.16 for Pleiades PAN and the published value is 0.07. The model leaves out obscuration and aberrations there, so it should be higher |
+| Slit spectrometer | Reduces exactly to the square-pixel model when the slit is one pixel wide |
+| Pointing | Matches a random simulation of 200,000 passes |
 | SNR | Checked against hand calculation and limiting cases. **Not yet checked against a flown instrument**, because the published sources used here do not give a complete set of inputs |
 
 ## Further reading

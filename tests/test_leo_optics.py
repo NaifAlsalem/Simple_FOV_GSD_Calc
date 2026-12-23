@@ -7,7 +7,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from leo_optics import Payload, design, geometry, optics, orbit, radiometry
+from leo_optics import (Payload, design, geometry, optics, orbit, pointing,
+                        radiometry, spectrometer)
 from leo_optics.missions import compare
 
 ROOT = Path(__file__).parents[1]
@@ -129,7 +130,7 @@ def test_signal_matches_photon_count_done_by_hand():
     # Choose inputs so that 1e-15 J reaches the detector at 500 nm.
     electrons = radiometry.signal_electrons(
         radiance=1e-15 / (math.pi / 4), wavelength=500e-9, bandwidth=1,
-        aperture=1, pixel_ifov=1, integration_time=1, transmission=1,
+        aperture=1, solid_angle=1, integration_time=1, transmission=1,
         quantum_efficiency=1)
     assert electrons == pytest.approx(1e-15 / 3.97289e-19, rel=1e-5)
 
@@ -158,6 +159,85 @@ def test_reading_every_tdi_stage_costs_snr():
     assert p.snr < charge_domain
 
 
+# Slit spectrometer and binning
+
+def test_slit_sets_along_track_and_pixel_sets_across_track():
+    p = example("illustrative_cubesat_hsi.json")
+    assert p.gsd_nadir_m == pytest.approx(600e3 * 4.5e-6 / 0.24)
+    assert p.gsd_along_nadir_m == pytest.approx(600e3 * 18e-6 / 0.24)
+    along = p.gsd_along_nadir_m
+    across, image = p.gsd_nadir_m, p.slit_image_pixels
+    p.spectrometer_magnification = 2
+    assert p.gsd_along_nadir_m == along
+    assert p.gsd_nadir_m == pytest.approx(across / 2)
+    assert p.slit_image_pixels == pytest.approx(2 * image)
+
+
+def test_slit_as_wide_as_a_pixel_equals_the_square_pixel_model():
+    p = example("illustrative_highres_pan.json")
+    p.tdi_stages = 1
+    square = (*p.gsd_m, p.fov_deg, p.snr, p.mtf(), p.mtf(along_track=False))
+    p.slit_width_um = p.pixel_pitch_um
+    assert (*p.gsd_m, p.fov_deg, p.snr, p.mtf(),
+            p.mtf(along_track=False)) == pytest.approx(square)
+
+
+def test_spectral_resolution_is_the_wider_of_slit_and_bin():
+    assert spectrometer.spectral_resolution(2.5, 4, 1) == 10
+    assert spectrometer.spectral_resolution(2.5, 4, 6) == 15
+
+
+def test_band_count():
+    assert spectrometer.band_count(400, 700, 5, 2) == 30
+    assert spectrometer.band_count(400, 709, 5, 2) == 30
+    assert spectrometer.band_count(0.4, 0.7, 0.1) == 3
+
+
+def test_binned_snr_matches_formula():
+    p = example("illustrative_cubesat_hsi.json")
+    p.adc_bits, p.spatial_bin = None, 3
+    n = 3 * p.spectral_bin
+    s, t = p.signal_e, p.integration_time_s
+    expected = s / math.sqrt(s + n * p.dark_current_e_s * t
+                             + n * p.read_noise_e ** 2)
+    assert p.snr == pytest.approx(expected)
+
+
+def test_binning_leaves_the_charge_in_each_pixel_unchanged():
+    p = example("illustrative_cubesat_hsi.json")
+    fill, signal = p.well_fill, p.signal_e
+    p.spatial_bin = 4
+    assert p.well_fill == pytest.approx(fill)
+    assert p.signal_e == pytest.approx(4 * signal)
+
+
+def test_shot_limited_snr_follows_square_root_of_charge():
+    full = radiometry.shot_limited_snr(10000)
+    assert full == pytest.approx(100)
+    assert radiometry.shot_limited_snr(10000, fill=0.64) == pytest.approx(80)
+    assert radiometry.shot_limited_snr(10000, pixels=4) == pytest.approx(200)
+
+
+# Pointing
+
+def test_capture_probability():
+    h, target, error = 600e3, 8e3, math.radians(0.6)
+    fov = pointing.fov_for_target(h, target, error)
+    assert pointing.capture_probability(h, fov, target, error / 3) == (
+        pytest.approx(0.9973, abs=1e-4))
+    assert pointing.capture_probability(h, fov / 100, target, error) == 0
+    assert pointing.capture_probability(h, fov, target, 0) == 1
+
+
+def test_capture_probability_matches_simulation():
+    h, fov, target, sigma = 600e3, math.radians(1.2), 6e3, math.radians(0.3)
+    errors = np.random.default_rng(1).normal(0, sigma, 200_000)
+    half = math.atan(target / 2 / h)
+    seen = (errors + half <= fov / 2) & (errors - half >= -fov / 2)
+    assert pointing.capture_probability(h, fov, target, sigma) == (
+        pytest.approx(seen.mean(), abs=5e-3))
+
+
 # Design relations, input checks and command line
 
 def test_design_relations_invert_the_forward_ones():
@@ -172,7 +252,10 @@ def test_design_relations_invert_the_forward_ones():
 
 @pytest.mark.parametrize("change", [
     {"altitude_km": -1}, {"obscuration": 1}, {"transmission": 1.2},
-    {"tdi_stages": 0}, {"read_noise_e": -5}])
+    {"tdi_stages": 0}, {"read_noise_e": -5}, {"slit_length_mm": 5},
+    {"spectral_bin": 2}, {"slit_width_um": 20, "tdi_stages": 4},
+    {"bandwidth_nm": 10, "spectral_sampling_nm": 2},
+    {"spectral_sampling_nm": 2, "spectral_range_nm": [900, 400]}])
 def test_bad_inputs_are_rejected(change):
     good = dict(altitude_km=500, focal_length_mm=100, pixel_pitch_um=5,
                 cross_track_pixels=1000)

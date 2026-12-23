@@ -22,7 +22,11 @@ def orbital_period(altitude):
 
 
 def ground_speed(altitude):
-    """Speed of the sub-satellite point, m/s, ignoring Earth rotation."""
+    """Speed of the sub-satellite point, m/s, ignoring Earth rotation.
+
+    Use this, not the orbital velocity, for line time and exposure. Between
+    300 and 1200 km the orbital velocity is about 5 to 19 % higher.
+    """
     return 2 * math.pi * R_EARTH_MEAN / orbital_period(altitude)
 
 

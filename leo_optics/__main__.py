@@ -27,7 +27,7 @@ def main(argv=None):
             if group != section:
                 print(f"\n{group}")
                 section = group
-            print(f"  {label:<34}{text}")
+            print(f"  {label:<36}{text}")
     else:
         print(f"{'Instrument':<22}{'Quantity':<24}{'Model':>10}"
               f"{'Published':>11}{'Diff':>8}")

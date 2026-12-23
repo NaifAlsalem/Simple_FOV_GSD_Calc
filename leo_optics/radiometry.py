@@ -18,16 +18,19 @@ def toa_radiance(reflectance, solar_irradiance, sun_zenith, sun_distance_au=1.0)
             / (math.pi * sun_distance_au ** 2))
 
 
-def signal_electrons(radiance, wavelength, bandwidth, aperture, pixel_ifov,
+def signal_electrons(radiance, wavelength, bandwidth, aperture, solid_angle,
                      integration_time, transmission, quantum_efficiency,
                      obscuration=0.0):
-    """Electrons collected by one pixel.
+    """Electrons collected in one integration.
+
+    ``solid_angle`` is the footprint seen from the aperture, sr: the product of
+    the across-track and along-track IFOV.
 
     ``radiance`` is spectral radiance in W m^-2 sr^-1 per metre of wavelength
     (multiply W m^-2 sr^-1 um^-1 by 1e6). The band is treated as a rectangle.
     """
     collecting_area = math.pi / 4 * aperture ** 2 * (1 - obscuration ** 2)
-    energy = (radiance * bandwidth * collecting_area * pixel_ifov ** 2
+    energy = (radiance * bandwidth * collecting_area * solid_angle
               * transmission * integration_time)
     return energy * quantum_efficiency * wavelength / (PLANCK * LIGHT_SPEED)
 
@@ -37,7 +40,19 @@ def quantisation_noise(full_well, bits):
     return full_well / 2 ** bits / math.sqrt(12)
 
 
-def noise_electrons(signal, dark=0.0, read_noise=0.0, quantisation=0.0):
-    """Total RMS noise: shot noise of signal and dark charge, read noise and
-    quantisation noise added in quadrature. All in electrons."""
-    return math.sqrt(signal + dark + read_noise ** 2 + quantisation ** 2)
+def noise_electrons(signal, dark=0.0, read_noise=0.0, quantisation=0.0,
+                    reads=1):
+    """Total RMS noise in electrons.
+
+    ``signal`` and ``dark`` are totals over everything that is summed. Read and
+    quantisation noise are per read, and ``reads`` counts every pixel read that
+    goes into the sum, whether from binning or from digital TDI.
+    """
+    return math.sqrt(signal + dark
+                     + reads * (read_noise ** 2 + quantisation ** 2))
+
+
+def shot_limited_snr(full_well, fill=1.0, pixels=1):
+    """Highest SNR reachable when ``pixels`` pixels, each filled to ``fill`` of
+    the full well, are summed. It grows with the square root of the charge."""
+    return math.sqrt(full_well * fill * pixels)
