@@ -1,0 +1,8 @@
+{
+  "notes": "Illustrative design, not a real mission. Radiometric values are assumptions.",
+  "name": "Illustrative high-resolution panchromatic imager",
+  "altitude_km": 500, "focal_length_mm": 5000, "pixel_pitch_um": 7, "cross_track_pixels": 12000,
+  "aperture_mm": 500, "obscuration": 0.3, "wavelength_nm": 650, "jitter_rms_pixels": 0.1, "other_mtf": 0.8,
+  "bandwidth_nm": 350, "radiance": 80, "transmission": 0.7, "quantum_efficiency": 0.6,
+  "tdi_stages": 16, "read_noise_e": 30, "full_well_e": 100000, "adc_bits": 12
+}

@@ -1,0 +1,11 @@
+{
+  "notes": "Illustrative slit spectrometer, not a real mission. Radiometric values are assumptions.",
+  "name": "Illustrative CubeSat hyperspectral imager",
+  "altitude_km": 600, "focal_length_mm": 240, "pixel_pitch_um": 4.5, "cross_track_pixels": 2400,
+  "slit_width_um": 18, "slit_length_mm": 10, "spectrometer_magnification": 1.0,
+  "spectral_sampling_nm": 2.5, "spectral_range_nm": [450, 850], "spectral_bin": 4,
+  "target_width_km": 12, "pointing_error_3sigma_deg": 0.9,
+  "aperture_mm": 60, "wavelength_nm": 650, "jitter_rms_pixels": 0.3, "other_mtf": 0.8,
+  "radiance": 60, "transmission": 0.4, "quantum_efficiency": 0.55,
+  "integration_fraction": 0.7, "read_noise_e": 8, "dark_current_e_s": 60, "full_well_e": 20000, "adc_bits": 12
+}
