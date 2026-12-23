@@ -8,16 +8,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-e76624" alt="MIT licence"></a>
 </p>
 
-<p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#what-it-covers">What it covers</a> ·
-  <a href="#the-geometry-in-one-picture">Geometry</a> ·
-  <a href="#how-the-code-fits-together">Code map</a> ·
-  <a href="#checked-against-real-satellites">Validation</a> ·
-  <a href="docs/THEORY.md">Theory guide</a>
-</p>
-
-Use this repository to answer the first questions in designing a satellite camera: how small a pixel on the ground, how wide a swath, how sharp, and how clean the signal. It has the equations, tested Python code and worked examples for optical payloads in low Earth orbit (LEO).
+First-order design equations for satellite optical payloads in low Earth orbit (LEO), with a Python implementation, tests and worked examples. Given an orbit, a telescope and a detector, it calculates ground sampling distance (GSD), swath, MTF and signal-to-noise ratio (SNR).
 
 ## Quick start
 
@@ -33,56 +24,55 @@ Swath: 361898.69 m
 GSD: 90 m per pixel
 ```
 
-The inputs are sensor width (mm), focal length (mm) and altitude (m). The ground sampling distance (GSD) also needs the pixel size, so add either `--pixels` or `--pitch-um`.
+Arguments are sensor width (mm), focal length (mm) and altitude (m). GSD also requires `--pixels` or `--pitch-um`.
 
-**Where to go next**
+The notebooks and tests need extra packages: `pip install -r requirements.txt`.
 
-| I want to… | Open |
+| File | Contents |
 |---|---|
-| Try my own camera's numbers | [field_of_view_Calcs.ipynb](field_of_view_Calcs.ipynb) |
-| See two full designs worked through, with plots | [leo_payload_reference.ipynb](leo_payload_reference.ipynb) |
-| Read the equations and their limits | [docs/THEORY.md](docs/THEORY.md) |
+| [interactive_designer.ipynb](interactive_designer.ipynb) | Payload design with sliders and live figures |
+| [field_of_view_Calcs.ipynb](field_of_view_Calcs.ipynb) | FOV, swath and GSD for a single camera |
+| [leo_payload_reference.ipynb](leo_payload_reference.ipynb) | Two complete designs with plots |
+| [docs/THEORY.md](docs/THEORY.md) | Equations, assumptions and limits |
 
-The notebooks and tests need a few packages: `pip install -r requirements.txt`.
+## Scope
 
-## What it covers
+| Topic | Outputs |
+|---|---|
+| Orbit | period, orbital and ground speed, sun-synchronous inclination, eclipse, coverage estimate |
+| Viewing geometry | field of view (FOV), swath on a curved Earth, slant range, nadir and off-nadir GSD |
+| Optics | f-number, diffraction limit, sampling ratio Q, MTF |
+| Slit spectrometers | along- and across-track GSD, slit image, spectral resolution, number of bands |
+| Radiometry | signal, SNR with TDI and pixel binning, full-well limit |
+| Pointing | target capture probability, required field of view |
+| Sizing | focal length from GSD, aperture from Q or resolution |
 
-| | Topic | You get |
-|:-:|---|---|
-| 🛰️ | **Orbit** | period, orbital and ground speed, sun-synchronous inclination, eclipse, coverage estimate |
-| 📐 | **Viewing geometry** | field of view (FOV), swath on a curved Earth, slant range, GSD straight down and off to the side |
-| 🔭 | **Optics** | f-number, diffraction limit, sampling ratio Q, sharpness (MTF) |
-| 🌈 | **Slit spectrometers** | along- and across-track GSD, slit image, spectral resolution, number of bands |
-| 📶 | **Radiometry** | signal, signal-to-noise ratio (SNR) with TDI and pixel binning, full-well limit |
-| 🎯 | **Pointing** | chance of capturing a target, field of view needed |
-| 📏 | **Sizing** | focal length from GSD, aperture from Q or resolution |
+The models apply to pushbroom cameras and hyperspectral imagers in reflected sunlight, about 0.4 to 2.5 µm. Thermal infrared, detailed optical design and atmospheric correction are out of scope.
 
-It models pushbroom cameras and hyperspectral imagers in reflected sunlight, about 0.4 to 2.5 µm. Thermal infrared, detailed optical design and atmospheric correction are out of scope.
-
-## The geometry in one picture
+## Viewing geometry
 
 <p align="center">
   <img src="docs/images/geometry.svg" alt="Left: a satellite looking straight down, showing altitude, field of view, swath and the GSD of one pixel. Right: a satellite looking to the side, showing off-nadir angle, slant range and incidence angle." width="100%">
 </p>
 
-## What the results look like
+## Example results
 
 <p align="center">
   <img src="docs/images/results.svg" alt="Three charts: GSD grows with off-nadir angle; system MTF falls with spatial frequency; the share of passes that capture a target rises with field of view." width="100%">
 </p>
 
-These come from the two designs in `examples/`: the first two charts from the high-resolution camera, the third from the spectrometer. Both designs are illustrative, with assumed values.
+The first two charts use the high-resolution camera in `examples/`, the third uses the spectrometer. Both designs are illustrative and use assumed values.
 
-## Model your own payload
+## Usage
 
-Copy a file from [`examples/`](examples), put in your values and run:
+Payloads are defined in JSON files. Copy one from [`examples/`](examples), edit the values and run:
 
 ```bash
 python -m leo_optics report examples/illustrative_cubesat_hsi.json
 ```
 
 <details>
-<summary><b>See the full report</b></summary>
+<summary>Output</summary>
 
 ```
 Illustrative CubeSat hyperspectral imager
@@ -128,7 +118,7 @@ Radiometry
 
 </details>
 
-Or work from Python:
+From Python:
 
 ```python
 from leo_optics import Payload
@@ -138,19 +128,19 @@ p = Payload(altitude_km=694, focal_length_mm=12905, pixel_pitch_um=13,
 print(p.gsd_nadir_m, p.swath_km, p.q, p.mtf())
 ```
 
-Set `slit_width_um` to model a slit spectrometer instead of a camera.
+Setting `slit_width_um` switches the model from a camera to a slit spectrometer.
 
-## How the code fits together
+## Code structure
 
-`python -m leo_optics` starts `leo_optics/__main__.py`, which opens the file that does the work. You never need to run files such as `spectrometer.py` yourself.
+`python -m leo_optics` runs `leo_optics/__main__.py`, which calls the other modules. Files such as `spectrometer.py` are not run directly.
 
 <p align="center">
   <img src="docs/images/code-map.svg" alt="Code map. The report command and Payload use payload.py, which uses the optics, spectrometer, radiometry, pointing, orbit and geometry modules. The validate command uses missions.py, which uses orbit and geometry. fov_gsd_cli.py uses geometry." width="100%">
 </p>
 
-## Checked against real satellites
+## Validation
 
-`python -m leo_optics validate` calculates results for real instruments and compares them with the specifications published for each one:
+`python -m leo_optics validate` compares the model with published specifications:
 
 | Instrument | Quantity | This model | Published spec | Difference | Source |
 |---|---|--:|--:|--:|---|
@@ -164,7 +154,7 @@ Set `slit_width_um` to model a slit spectrometer instead of a camera.
 | Sentinel-2 MSI | Swath | 286.3 km | 290 km | −1.3 % | [eoPortal](https://www.eoportal.org/satellite-missions/copernicus-sentinel-2) |
 | Sentinel-2 MSI | Sun-synchronous inclination | 98.54° | 98.6° | −0.1 % | [eoPortal](https://www.eoportal.org/satellite-missions/copernicus-sentinel-2) |
 
-The SNR model has been checked against hand calculations and limiting cases, but not yet against a flown instrument.
+The SNR model has been checked against hand calculations and limiting cases, not against a flown instrument.
 
 ## Tests
 
@@ -174,4 +164,4 @@ python -m pytest
 
 ## Licence
 
-[MIT](LICENSE) © Naif Alsalem. You may use, change and share the code if you keep the copyright notice.
+[MIT](LICENSE) © Naif Alsalem
