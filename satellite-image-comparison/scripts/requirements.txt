@@ -1,7 +1,0 @@
-jupyter
-matplotlib
-numpy
-pillow
-pyproj
-rasterio
-scipy
