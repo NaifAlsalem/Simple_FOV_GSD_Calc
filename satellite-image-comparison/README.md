@@ -41,7 +41,3 @@ The closest Sentinel-2 pass to the 1 m image of Jeddah was on 12 December, but c
 - Landsat 8 courtesy of the U.S. Geological Survey ([terms](https://usgs.gov/faqs/are-there-any-restrictions-use-or-redistribution-landsat-data))
 - Contains modified Copernicus Sentinel data 2020 and 2022 ([licence](https://ads.atmosphere.copernicus.eu/licences/ec-sentinel))
 - [Satellogic EarthView](https://registry.opendata.aws/satellogic-earthview/), CC BY 4.0, cropped and joined
-
-Keep these credits with the pictures. The MIT licence of this repo covers the code, not the image data.
-
-Farasan Islands Protected Area: [management plan, National Center for Wildlife](https://ncw.gov.sa/assets/files/open-data/Farasan_Islands_PA_General_Management_Plan.pdf). The mangroves were identified from the images and this plan, not in the field.
