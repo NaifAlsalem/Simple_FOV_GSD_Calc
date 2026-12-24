@@ -161,7 +161,19 @@ The SNR model has been checked against hand calculations and limiting cases, not
 ```bash
 python -m pytest
 ```
+## Citation
 
+If you use this work in your research or teaching, please cite it as:
+
+```bibtex
+@misc{alsalem_leo_payload,
+  author       = {Alsalem, Naif},
+  title        = {{LEO Optical Payload Reference}},
+  year         = {2026},
+  howpublished = {\url{https://github.com/NaifAlsalem/Simple_FOV_GSD_Calc}},
+  note         = {Computer software}
+}
+```
 ## Licence
 
 [MIT](LICENSE) © Naif Alsalem
