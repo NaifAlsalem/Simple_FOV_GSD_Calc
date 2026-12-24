@@ -168,7 +168,7 @@ If you use this work in your research or teaching, please cite it as:
 ```bibtex
 @misc{alsalem_leo_payload,
   author       = {Alsalem, Naif},
-  title        = {{LEO Optical Payload Reference}},
+  title        = {{LEO Optical Payload Reference: First-Order Design Calculations in Python}},
   year         = {2026},
   howpublished = {\url{https://github.com/NaifAlsalem/Simple_FOV_GSD_Calc}},
   note         = {Computer software}
