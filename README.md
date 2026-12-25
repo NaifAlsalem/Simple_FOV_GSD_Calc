@@ -164,6 +164,18 @@ The SNR model has been checked against hand calculations and limiting cases, not
 ```bash
 python -m pytest
 ```
+## History
+
+| Date | Milestone |
+|---|---|
+| January 2023 | [First commit](https://github.com/NaifAlsalem/Simple_FOV_GSD_Calc/commit/f9f7c3cbb623582586a5300ff03b3c5a5a3e506b): a short notebook that calculates the FOV of a space-borne sensor |
+| October 2024 | [New notebook](https://github.com/NaifAlsalem/Simple_FOV_GSD_Calc/commit/6f3ba74b3441c0ce41a21209563deba9dd2cce50), `field_of_view_Calcs.ipynb` |
+| August 2025 | [Command-line calculator](https://github.com/NaifAlsalem/Simple_FOV_GSD_Calc/commit/1e40bc0ab5444cf35bb2e69118be494eeec3196a), `fov_gsd_cli.py` |
+| December 2026 | Expanded into the `leo_optics` package, with tests and worked examples |
+
+See the [original version from 2023](https://github.com/NaifAlsalem/Simple_FOV_GSD_Calc/tree/7dace83040862f85b301a42a34f17ad398d1c42e) or the [full commit history](https://github.com/NaifAlsalem/Simple_FOV_GSD_Calc/commits/main).
+
+
 ## Citation
 
 If you use this work in your research or teaching, please cite it as:
