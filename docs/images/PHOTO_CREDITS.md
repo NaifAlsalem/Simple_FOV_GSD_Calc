@@ -2,7 +2,7 @@
 
 The photos in the code map come from the [NASA Image and Video Library](https://images.nasa.gov) and are cropped. NASA media is generally not subject to copyright in the United States ([NASA guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/), [JPL image policy](https://www.jpl.nasa.gov/jpl-image-use-policy)). Their use does not imply endorsement by NASA. The MIT licence of this repository does not cover them.
 
-| Module | Photo | Credit |
+| Script | Photo | Credit |
 |---|---|---|
 | `optics.py` | [Secondary mirror of the James Webb Space Telescope](https://images.nasa.gov/details/GSFC_20171208_Archive_e001823) | NASA/Ball Aerospace/Tinsley |
 | `spectrometer.py` | [EMIT imaging spectrometer during testing at JPL](https://images.nasa.gov/details/PIA25150) | NASA/JPL-Caltech |
