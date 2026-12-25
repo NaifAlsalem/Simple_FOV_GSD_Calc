@@ -14,7 +14,7 @@ First-order design equations for satellite optical payloads in low Earth orbit (
 
 This repository grew out of my work on **RedEye-1, a compact shortwave infrared (SWIR) hyperspectral imager for observing atmospheric methane and carbon dioxide.** It offers general first-order design equations for LEO optical payloads.
 
-Alsalem, N., Betters, C. H., Mao, Y., Cairns, I. H., & Leon-Saval, S. G. (2023). **RedEye-1: a compact SWIR hyperspectral imager for observation of atmospheric methane and carbon dioxide.** *Optics Continuum*, 2(11), 2333-2347. **https://doi.org/10.1364/OPTCON.494570**
+_Alsalem, N., Betters, C. H., Mao, Y., Cairns, I. H., & Leon-Saval, S. G. (2023). **RedEye-1: a compact SWIR hyperspectral imager for observation of atmospheric methane and carbon dioxide.** *Optics Continuum*, 2(11), 2333-2347. **https://doi.org/10.1364/OPTCON.494570**_
 
 ## Quick start
 
