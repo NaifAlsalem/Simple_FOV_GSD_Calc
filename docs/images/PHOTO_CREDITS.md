@@ -1,6 +1,6 @@
 ## Photo credits
 
-The photos in the code map come from the [NASA Image and Video Library](https://images.nasa.gov) and are cropped. 
+The photos in the [code map](../../README.md#code-structure) come from the [NASA Image and Video Library](https://images.nasa.gov) and are cropped.
 
 | Script | Photo | Credit |
 |---|---|---|
