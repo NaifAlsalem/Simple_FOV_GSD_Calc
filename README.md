@@ -140,6 +140,7 @@ Setting `slit_width_um` switches the model from a camera to a slit spectrometer.
 <p align="center">
   <sub>Photos in the code map are from NASA. See the <a href="docs/images/PHOTO_CREDITS.md">photo credits</a>.</sub>
 </p>
+
 ## Validation
 
 `python -m leo_optics validate` compares the model with published specifications:
