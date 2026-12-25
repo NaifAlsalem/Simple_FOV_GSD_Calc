@@ -1,17 +1,27 @@
-"""Published figures for flown imagers, and a comparison with this model."""
+"""How close do my equations get to real satellites?
+
+To find out, I collected published figures for five imagers that have flown in
+space: Pleiades, EnMAP, EMIT, WorldView-3 and Sentinel-2. They are in
+data/missions.json, with a link to the source of each one.
+
+In compare(), I take a mission's published inputs, such as altitude, focal
+length and pixel pitch, run them through my equations, and put my result next
+to the published one.
+
+I check GSD, IFOV, swath and sun-synchronous inclination. Not every mission has
+all the figures I need, so I skip a check when something is missing.
+
+To see the results, run: python -m leo_optics validate
+"""
 import json
 import math
 from pathlib import Path
-
 from . import geometry, orbit
 
 DATA = Path(__file__).parent / "data" / "missions.json"
-
-
 def load_missions():
     with open(DATA, encoding="utf-8") as handle:
         return json.load(handle)
-
 
 def compare():
     """Return (mission, quantity, computed, published, unit) rows for every
