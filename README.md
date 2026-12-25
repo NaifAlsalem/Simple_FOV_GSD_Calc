@@ -137,7 +137,9 @@ Setting `slit_width_um` switches the model from a camera to a slit spectrometer.
 <p align="center">
   <img src="docs/images/code-map.svg" alt="Code map. The report command and Payload use payload.py, which uses the optics, spectrometer, radiometry, pointing, orbit and geometry modules. The validate command uses missions.py, which uses orbit and geometry. fov_gsd_cli.py uses geometry." width="100%">
 </p>
-
+<p align="center">
+  <sub>Photos in the code map are from NASA. See the <a href="docs/images/PHOTO_CREDITS.md">photo credits</a>.</sub>
+</p>
 ## Validation
 
 `python -m leo_optics validate` compares the model with published specifications:
