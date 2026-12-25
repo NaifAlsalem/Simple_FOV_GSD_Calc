@@ -173,8 +173,6 @@ python -m pytest
 | August 2025 | [Command-line calculator](https://github.com/NaifAlsalem/Simple_FOV_GSD_Calc/commit/1e40bc0ab5444cf35bb2e69118be494eeec3196a), `fov_gsd_cli.py` |
 | December 2026 | Expanded into the `leo_optics` package, with tests and worked examples |
 
-See the [original version from 2023](https://github.com/NaifAlsalem/Simple_FOV_GSD_Calc/tree/7dace83040862f85b301a42a34f17ad398d1c42e) or the [full commit history](https://github.com/NaifAlsalem/Simple_FOV_GSD_Calc/commits/main).
-
 
 ## Citation
 
