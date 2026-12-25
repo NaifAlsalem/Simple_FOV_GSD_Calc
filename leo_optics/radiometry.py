@@ -1,12 +1,21 @@
-"""Photon budget and signal-to-noise ratio for reflected sunlight.
+"""How strong is my signal compared with the noise?
+I count the electrons a pixel collects from reflected sunlight, add up the noise
+and divide one by the other to get the signal-to-noise ratio (SNR).
+I don't calculate the losses here, I enter them:
+- radiance is the light arriving at the aperture, so it must already include the
+  effect of the atmosphere
+- transmission is the whole optical path in one number: mirrors, lenses, filters
+  and, for a spectrometer, the slit optics and grating
+- quantum efficiency is the share of photons the detector turns into electrons
 
-Valid where thermal emission from the scene and the instrument can be
-neglected, roughly 0.4 to 2.5 um.
+My SNR is only as good as these values. I use one value of each per band, and I
+leave out stray light and leftover calibration errors, so I treat the result as
+a first estimate and expect a real instrument to be somewhat lower.
+I only count reflected sunlight, not heat from the scene or the instrument, so
+this works from roughly 0.4 to 2.5 um.
 """
 import math
-
 from .constants import LIGHT_SPEED, PLANCK
-
 
 def toa_radiance(reflectance, solar_irradiance, sun_zenith, sun_distance_au=1.0):
     """Radiance of a Lambertian scene from its top-of-atmosphere reflectance.
@@ -16,7 +25,6 @@ def toa_radiance(reflectance, solar_irradiance, sun_zenith, sun_distance_au=1.0)
     """
     return (reflectance * solar_irradiance * math.cos(sun_zenith)
             / (math.pi * sun_distance_au ** 2))
-
 
 def signal_electrons(radiance, wavelength, bandwidth, aperture, solid_angle,
                      integration_time, transmission, quantum_efficiency,
@@ -39,7 +47,6 @@ def quantisation_noise(full_well, bits):
     """RMS quantisation noise, electrons, when full well maps to full scale."""
     return full_well / 2 ** bits / math.sqrt(12)
 
-
 def noise_electrons(signal, dark=0.0, read_noise=0.0, quantisation=0.0,
                     reads=1):
     """Total RMS noise in electrons.
@@ -50,7 +57,6 @@ def noise_electrons(signal, dark=0.0, read_noise=0.0, quantisation=0.0,
     """
     return math.sqrt(signal + dark
                      + reads * (read_noise ** 2 + quantisation ** 2))
-
 
 def shot_limited_snr(full_well, fill=1.0, pixels=1):
     """Highest SNR reachable when ``pixels`` pixels, each filled to ``fill`` of
