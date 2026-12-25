@@ -1,19 +1,39 @@
-"""A pushbroom payload described in everyday engineering units."""
+"""What can my camera do from orbit?
+
+This is where I bring everything together. I describe a payload once, and the
+Payload class runs it through the equations for orbit, geometry, pointing, optics,
+spectrometer and radiometry.
+
+I model a pushbroom imager, which builds the image line by line as the satellite
+moves forward. I enter the values in the units found on datasheets, such as km,
+mm, um and nm, and the class converts them to SI units for me.
+
+I only need four values to start: altitude, focal length, pixel pitch and number
+of cross-track pixels. They give me the GSD, field of view, swath and line time.
+When I know more, I can add it:
+- aperture and wavelength, for sharpness (Q and MTF)
+- light level, bandwidth, transmission and detector values, for the
+  signal-to-noise ratio (SNR) (please note that there is a dedicated SNR model that will be incorporated later
+  as it is a bit complicated and needs more data like the grating & detector efficiencies 
+- slit and spectral sampling, for an imaging spectrometer
+- target width and pointing error, for the chance of getting the whole target
+  in view
+
+I can type the values in Python or load them from a JSON file with from_json().
+report() then lists every result it has enough inputs for. If the inputs don't
+make sense, such as a negative altitude, I get an error that says what to fix.
+"""
 import json
 import math
 from dataclasses import dataclass, fields
 from typing import Optional, Sequence
-
 from . import geometry, optics, orbit, pointing, radiometry, spectrometer
-
 
 @dataclass
 class Payload:
     """Pushbroom imager on a circular orbit.
-
     The first four fields are enough for geometry. Add ``aperture_mm`` and
     ``wavelength_nm`` for optics, and the radiometric fields for SNR.
-
     Set ``slit_width_um`` to model a slit imaging spectrometer. Without it the
     pixel is square on the ground.
     """
